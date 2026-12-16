@@ -4,19 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BIGBANG STREAM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:#191919;padding-bottom:76px}
-  header{padding:20px 16px 8px;max-width:720px;margin:0 auto}
-  header h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
-  header p{font-size:12px;color:#888;margin-top:4px}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:#191919;padding-bottom:84px;letter-spacing:-.2px}
+  header{padding:24px 20px 10px;max-width:720px;margin:0 auto}
+  header h1{font-size:24px;font-weight:800;letter-spacing:-.8px}
+  header p{font-size:12px;color:#8b8b8b;margin-top:5px}
   main{max-width:720px;margin:0 auto;padding:8px 16px 24px}
-  .card{border:1px solid #eee;border-radius:16px;padding:16px;margin:12px 0;background:#fff}
-  .card h2{font-size:15px;font-weight:700;margin-bottom:10px}
+  .card{border:1px solid #f0f0f0;border-radius:20px;padding:18px;margin:12px 0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.03)}
+  .card h2{font-size:15px;font-weight:750;margin-bottom:12px;letter-spacing:-.3px}
   .sub{font-size:11px;color:#999;font-weight:400}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  .mini{border:1px solid #f0f0f0;border-radius:12px;padding:12px}
+  .mini{border:1px solid #f0f0f0;border-radius:16px;padding:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.03)}
   .mini .label{font-size:11px;color:#888}
   .mini .rank{font-size:26px;font-weight:800;margin-top:2px}
   .mini .rank small{font-size:13px;font-weight:600;color:#888}
@@ -27,14 +28,14 @@
   td.r,th.r{text-align:right}
   .scrollbox{max-height:220px;overflow-y:auto}
   .scrollbox thead th{position:sticky;top:0;background:#fff}
-  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;background:none;border:none;padding:12px 0 10px;font-size:12px;color:#999;cursor:pointer;font-family:inherit}
+  nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #f0f0f0;display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:14px 0 12px;font-size:12px;color:#a3a3a3;cursor:pointer;font-family:inherit}
   nav button.on{color:#191919;font-weight:800}
   .tab{display:none}.tab.on{display:block}
   .subtabs{display:flex;gap:8px;margin:12px 0 4px}
   .subtabs button{border:1px solid #e5e5e5;background:#fff;border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:inherit;color:#666}
   .subtabs button.on{background:#191919;color:#fff;border-color:#191919;font-weight:700}
-  details{border:1px solid #eee;border-radius:16px;margin:12px 0;background:#fff}
+  details{border:1px solid #f0f0f0;border-radius:20px;margin:12px 0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.03)}
   summary{padding:16px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}
   summary::-webkit-details-marker{display:none}
   summary::after{content:"›";float:right;color:#bbb;font-size:18px}
@@ -94,16 +95,17 @@
     <button class="on" data-sub="trend">추이</button>
     <button data-sub="peak">피크</button>
   </div>
-  <div id="sub-trend"></div>
+  <div id="sub-trend">
+    <div class="card"><h2>멜론 일간 이용자 추이 <span class="sub">최근 7일</span></h2>
+      <div id="listeners"></div>
+      <p class="legend"><span class="dot" style="background:#e03131"></span>기립<span class="dot" style="background:#1971c2"></span>BiiiG · 증가 빨강 / 감소 파랑</p>
+    </div>
+  </div>
   <div id="sub-peak" style="display:none">
     <div class="card"><h2>피크 기록 <span class="sub">발매 후 최고 순위</span></h2>
       <table><thead><tr><th>차트</th><th class="r">기립</th><th class="r">BiiiG</th></tr></thead>
       <tbody id="peak-table"></tbody></table>
       <p class="note" style="margin-top:8px">가이섬 기록 기준. 확인 안 되는 항목은 확인 중으로 표시해요.</p>
-    </div>
-    <div class="card"><h2>멜론 일간 이용자 추이 <span class="sub">최근 7일</span></h2>
-      <div id="listeners"></div>
-      <p class="legend"><span class="dot" style="background:#e03131"></span>기립<span class="dot" style="background:#1971c2"></span>BiiiG · 증가 빨강 / 감소 파랑</p>
     </div>
   </div>
 </section>
