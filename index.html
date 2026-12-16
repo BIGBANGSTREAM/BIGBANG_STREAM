@@ -158,6 +158,14 @@
 
 <!-- 투표 -->
 <section class="tab" id="tab-vote">
+  <div class="card mw-card">
+    <p class="mw-label">멜론 주간인기상</p>
+    <h2 class="mw-title">BIGBANG 기립 투표</h2>
+    <p class="note" style="margin-bottom:14px">멜론 주간인기상에서 BIGBANG ‘기립 (GiiiRIP)’에 투표해 주세요.</p>
+    <a class="mw-link" href="https://into.melon.com/weeklyaward" target="_blank" rel="noopener">https://into.melon.com/weeklyaward</a>
+    <button class="copybtn mw-copy" data-copy-url="https://into.melon.com/weeklyaward">링크 복사하기</button>
+    <a class="mw-open" href="https://into.melon.com/weeklyaward" target="_blank" rel="noopener">링크 열기</a>
+  </div>
   <div class="card"><h2>투표 안내</h2>
     <p class="note">진행 중인 투표 일정은 총공팀 공지를 확인해 주세요.</p>
   </div>
@@ -593,7 +601,7 @@ document.querySelectorAll(".subtabs button").forEach(btn => {
 });
 
 document.querySelectorAll(".mw-copy").forEach(btn=>btn.addEventListener("click", async e => {
-  const url = "https://kko.to/ThbTtFFPel";
+  const url = e.target.dataset.copyUrl || "https://kko.to/ThbTtFFPel";
   try { await navigator.clipboard.writeText(url); }
   catch (_) {
     const ta = document.createElement("textarea");
