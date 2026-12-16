@@ -250,6 +250,8 @@ const CHARTS = [
 ];
 let current = JSON.parse(JSON.stringify(FALLBACK.charts));
 let prevRanks = {};
+let chartDates = { melonDaily: "12/15", genieDaily: "12/15", bugsDaily: "12/15" };
+let lookupDate = "12/16";
 let listenerRows = FALLBACK.listeners.slice();
 let liveOk = false;
 
@@ -281,14 +283,16 @@ function renderToday(timeLabel) {
   document.getElementById("today-b-top").innerHTML = b == null ? "아웃" : b + "<small>위</small>" + changeHtml(b, prevRanks.melonTop?.biiig);
   document.getElementById("today-g-daily").innerHTML = gd == null ? "아웃" : gd + "<small>위</small>";
   document.getElementById("today-table").innerHTML = CHARTS.map(c =>
-    "<tr><td>" + c.label + '</td><td class="r"><b>' + fmtRank(current[c.key].giiirip) + "</b>" +
+    "<tr><td>" + c.label +
+    (!c.hourly && chartDates[c.key] && chartDates[c.key] !== lookupDate ? ' <span class="sub">(' + chartDates[c.key] + ")</span>" : "") +
+    '</td><td class="r"><b>' + fmtRank(current[c.key].giiirip) + "</b>" +
     changeHtml(current[c.key].giiirip, prevRanks[c.key]?.giiirip) +
     '</td><td class="r"><b>' + fmtRank(current[c.key].biiig) + "</b>" +
     changeHtml(current[c.key].biiig, prevRanks[c.key]?.biiig) + "</td></tr>"
   ).join("") +
-    '<tr><td>스포티파이 한국 일간 <span class="sub">12/14 기준</span></td>' +
-    '<td class="r"><b>19위</b>' + changeHtml(19, 21) + ' <span class="sub">40,143</span></td>' +
-    '<td class="r"><b>176위</b> <span class="sub">13,721</span></td></tr>';
+    '<tr><td>스포티파이 한국 일간 <span class="sub">(12/14)</span></td>' +
+    '<td class="r"><b>19위</b>' + changeHtml(19, 21) + '</td>' +
+    '<td class="r"><b>176위</b></td></tr>';
 }
 
 // ---------- 추이 그래프 ----------
@@ -604,6 +608,14 @@ async function loadCurrent() {
       const b = findSong(pp.data.data, SONGS.biiig.name);
       current[c.key] = { giiirip: g ? g.ranking : null, biiig: b ? b.ranking : null };
       prevRanks[c.key] = { giiirip: g ? g.previous : null, biiig: b ? b.previous : null };
+      if (pp.data.time) {
+        const m = String(pp.data.time).match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+          const d = parseInt(m[2]) + "/" + parseInt(m[3]);
+          if (!c.hourly) chartDates[c.key] = d;
+          if (c.key === "melonTop") lookupDate = d;
+        }
+      }
       if (c.key === "melonTop" && pp.data.time) {
         const t = pp.data.time;
         timeLabel = parseInt(t.slice(5, 7)) + "월 " + parseInt(t.slice(8, 10)) + "일 " + parseInt(t.slice(11, 13)) + "시 기준";
