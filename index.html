@@ -450,10 +450,18 @@ const TEMPLATES = [
   { id: "evening", title: "🚗 퇴근길 공지", head: "🚗 BIGBANG 퇴근길 차트 안내", when: () => dateStr() + " 18시 차트", ask: "퇴근길 스밍 부탁드려요 🙂", src: "rt" }
 ];
 function dateStr() { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); }
+function melonChangeText(cur, prev) {
+  const c = parseInt(cur, 10), p = parseInt(prev, 10);
+  if (!Number.isFinite(c) || !Number.isFinite(p) || p === 0) return "";
+  const d = p - c;
+  if (d > 0) return " (▲" + d + ")";
+  if (d < 0) return " (▼" + (-d) + ")";
+  return " (-)";
+}
 function noticeText(t, v) {
-  const line = (name, m, others) => {
+  const line = (name, m, mPrev, others) => {
     const o = others.filter(x => x[1]).map(x => x[0] + " " + x[1]).join(" · ");
-    return name + "\n멜론 " + (m || "[]") + "위" + (o ? "\n" + o : "");
+    return name + "\n멜론 " + (m || "[]") + "위" + melonChangeText(m, mPrev) + (o ? "\n" + o : "");
   };
   let ask = t.ask;
   if (t.id === "lunch") {
@@ -462,8 +470,8 @@ function noticeText(t, v) {
     ask = decreased ? "어제보다 이용자가 줄었어요 🥲\n" : "";
   }
   return t.head + "\n" + t.when() + "\n\n" +
-    line("기립 (GiiiRIP)", v.gMelon, [["지니", v.gGenie], ["벅스", v.gBugs], ["FLO", v.gFlo]]) + "\n\n" +
-    line("BiiiG", v.bMelon, [["지니", v.bGenie], ["벅스", v.bBugs], ["FLO", v.bFlo]]) + "\n\n" +
+    line("기립 (GiiiRIP)", v.gMelon, v.gMelonPrev, [["지니", v.gGenie], ["벅스", v.gBugs], ["FLO", v.gFlo]]) + "\n\n" +
+    line("BiiiG", v.bMelon, v.bMelonPrev, [["지니", v.bGenie], ["벅스", v.bBugs], ["FLO", v.bFlo]]) + "\n\n" +
     (ask ? ask + "\n" : "") +
     "빅뱅 총공팀 뮤직웨이브 링크\nhttps://kko.to/ThbTtFFPel\n#BIGBANG #빅뱅 #기립 #GiiiRIP #BiiiG";
 }
@@ -478,8 +486,9 @@ function buildNotices() {
       '<div class="inputs">' + fields.map(f => "<div><label>" + f[1] + '</label><input inputmode="numeric" data-f="' + f[0] + '"></div>').join("") + "</div>" +
       '<textarea rows="14"></textarea><button class="copybtn">복사하기</button></div>';
     const inputs = d.querySelectorAll("input"), ta = d.querySelector("textarea");
+    let melonPrev = {};
     const update = () => {
-      const v = {};
+      const v = { ...melonPrev };
       inputs.forEach(i => v[i.dataset.f] = i.value.trim());
       ta.value = noticeText(t, v);
     };
@@ -495,6 +504,11 @@ function buildNotices() {
             bMelon: current.melonDaily.biiig, bGenie: current.genieDaily.biiig, bBugs: current.bugsDaily.biiig, bFlo: current.flo.biiig }
         : { gMelon: current.melonTop.giiirip, gGenie: current.genieRt.giiirip, gBugs: current.bugsRt.giiirip, gFlo: current.flo.giiirip,
             bMelon: current.melonTop.biiig, bGenie: current.genieRt.biiig, bBugs: current.bugsRt.biiig, bFlo: current.flo.biiig };
+      const melonKey = t.src === "daily" ? "melonDaily" : "melonTop";
+      melonPrev = {
+        gMelonPrev: prevRanks[melonKey]?.giiirip ?? null,
+        bMelonPrev: prevRanks[melonKey]?.biiig ?? null
+      };
       inputs.forEach(i => { if (src[i.dataset.f] != null) i.value = src[i.dataset.f]; });
       update();
     };
