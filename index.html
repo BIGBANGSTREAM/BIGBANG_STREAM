@@ -111,7 +111,7 @@
     </tbody></table>
   </div>
   <div class="card mw-card mw-small">
-    <p class="mw-label">⬇️ 빅뱅 총공팀</p>
+    <p class="mw-label">빅뱅 총공팀</p>
     <h2 class="mw-title">뮤직웨이브 링크</h2>
     <a class="mw-link" href="https://kko.to/ThbTtFFPel">https://kko.to/ThbTtFFPel</a>
     <button class="copybtn mw-copy">링크 복사하기</button>
@@ -158,13 +158,6 @@
 
 <!-- 투표 -->
 <section class="tab" id="tab-vote">
-  <div class="card mw-card">
-    <p class="mw-label">⬇️ 빅뱅 총공팀</p>
-    <h2 class="mw-title">뮤직웨이브 링크</h2>
-    <a class="mw-link" href="https://kko.to/ThbTtFFPel">https://kko.to/ThbTtFFPel</a>
-    <button class="copybtn mw-copy">링크 복사하기</button>
-    <a class="mw-open" href="https://kko.to/ThbTtFFPel">링크 열기</a>
-  </div>
   <div class="card"><h2>투표 안내</h2>
     <p class="note">진행 중인 투표 일정은 총공팀 공지를 확인해 주세요.</p>
   </div>
@@ -366,10 +359,26 @@ function renderTrend(){
     }
     return;
   }
-  if(selType==="spotifyDaily"||selType==="youtubeWeekly"||selType==="circleDigital"){
-    period.textContent=selType==="circleDigital"?"49주차 · 11/29~12/5":(selType==="spotifyDaily"?"12/14 기준":"주간");
+  if(selType==="spotifyDaily"){
+    period.textContent="최근 7일 · 12/14 기준";
+    // Kworb 기록 (2026-12-08~12-14, BiiiG 12/13 차트아웃)
+    const rows=[
+      ["12/8",11,47082,145,14867],["12/9",12,45341,156,14534],["12/10",12,44212,165,14177],
+      ["12/11",15,44105,166,14331],["12/12",19,42863,187,14104],["12/13",21,40340,null,null],
+      ["12/14",19,40143,176,13721]
+    ];
+    const series=[{color:"#e03131",points:rows.map(r=>[r[0],r[1]])},{color:"#1971c2",points:rows.map(r=>[r[0],r[3]])}];
+    summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",series[0].points,false)+summaryBox("BiiiG","#1971c2",series[1].points,false);
+    graph.innerHTML=lineChart(series,true);
+    const fmt=(rank,streams)=>rank==null?"차트아웃":"<b>"+rank+"위</b> · "+streams.toLocaleString();
+    tableBox.innerHTML='<div class="scrollbox"><table><thead><tr><th>날짜</th><th class="r">기립 (GiiiRIP)</th><th class="r">BiiiG</th></tr></thead><tbody>'+
+      rows.slice().reverse().map(r=>"<tr><td>"+r[0]+'</td><td class="r">'+fmt(r[1],r[2])+'</td><td class="r">'+fmt(r[3],r[4])+"</td></tr>").join("")+"</tbody></table></div>";
+    note.innerHTML="출처: Kworb 스포티파이 한국 일간 기록 · 순위와 스트림 수";
+    return;
+  }
+  if(selType==="youtubeWeekly"||selType==="circleDigital"){
+    period.textContent=selType==="circleDigital"?"49주차 · 11/29~12/5":"주간";
     const info={
-      spotifyDaily:[["기립 (GiiiRIP)","#e03131","19위 · 40,143"],["BiiiG","#1971c2","176위 · 13,721"]],
       youtubeWeekly:[["기립 (GiiiRIP)","#e03131","확인 중"],["BiiiG","#1971c2","확인 중"]],
       circleDigital:[["기립 (GiiiRIP)","#e03131","11위 · 7,658,306점"],["BiiiG","#1971c2","63위 · 3,719,497점"]]
     }[selType];
@@ -456,7 +465,7 @@ function noticeText(t, v) {
     line("기립 (GiiiRIP)", v.gMelon, [["지니", v.gGenie], ["벅스", v.gBugs], ["FLO", v.gFlo]]) + "\n\n" +
     line("BiiiG", v.bMelon, [["지니", v.bGenie], ["벅스", v.bBugs], ["FLO", v.bFlo]]) + "\n\n" +
     (ask ? ask + "\n" : "") +
-    "⬇️ 빅뱅 총공팀 뮤직웨이브 링크\nhttps://kko.to/ThbTtFFPel\n#BIGBANG #빅뱅 #기립 #GiiiRIP #BiiiG";
+    "빅뱅 총공팀 뮤직웨이브 링크\nhttps://kko.to/ThbTtFFPel\n#BIGBANG #빅뱅 #기립 #GiiiRIP #BiiiG";
 }
 function buildNotices() {
   const box = document.getElementById("tab-notice");
