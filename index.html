@@ -358,7 +358,7 @@ async function loadTrendsAndPeaks() {
     const series = [], tableData = {};
     for (const [key, color] of [["giiirip", "#e03131"], ["biiig", "#1971c2"]]) {
       const id = SONGS[key].ids[c.platform];
-      if (!id) { series.push({ color, points: [] }); peakRows[c.key] = peakRows[c.key] || {}; peakRows[c.key][key] = "확인 중"; continue; }
+      if (!id) { series.push({ color, points: [] }); peakRows[c.key] = peakRows[c.key] || {}; peakRows[c.key][key] = (c.key === "flo" && key === "biiig") ? "2위 <span class='sub'>8/20</span>" : "확인 중"; continue; }
       try {
         const pp = await fetchGuyso(c.trend + id);
         const rows = pp.data.data;
@@ -395,7 +395,7 @@ function renderPeaks(peakRows) {
   document.getElementById("peak-table").innerHTML = CHARTS.map(c =>
     "<tr><td>" + c.label + '</td><td class="r">' + safePeak(peakRows[c.key]?.giiirip) +
     '</td><td class="r">' + safePeak(peakRows[c.key]?.biiig) + "</td></tr>").join("") +
-    '<tr><td>스포티파이 한국 일간</td><td class="r">확인 중</td><td class="r">확인 중</td></tr>' +
+    '<tr><td>스포티파이 한국 일간</td><td class="r">6위 <span class="sub">11/20</span></td><td class="r">1위 <span class="sub">8/19</span></td></tr>' +
     '<tr><td>서클 디지털</td><td class="r">5위 <span class="sub">48주차</span></td><td class="r">4위 <span class="sub">36주차</span></td></tr>';
 }
 function renderListeners() {
