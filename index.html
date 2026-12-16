@@ -46,6 +46,12 @@
   .inputs input{width:100%;border:1px solid #e5e5e5;border-radius:8px;padding:7px 4px;font-size:14px;text-align:center;font-family:inherit}
   textarea{width:100%;border:1px solid #f0f0f0;border-radius:12px;padding:12px;font-size:14px;line-height:1.55;font-family:inherit;resize:vertical;background:#fafafa}
   .copybtn{width:100%;margin-top:10px;background:#191919;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .mw-card{text-align:center;padding:28px 20px}
+  .mw-card .mw-label{font-size:13px;color:#888;font-weight:600}
+  .mw-card .mw-title{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:6px 0 14px}
+  .mw-card .mw-link{display:block;font-size:18px;font-weight:800;color:#1971c2;word-break:break-all;text-decoration:none;background:#f5f9ff;border:1px solid #dbeafe;border-radius:14px;padding:16px 12px}
+  .mw-card .copybtn{font-size:16px;padding:16px;border-radius:14px}
+  .mw-open{display:block;margin-top:8px;border:1px solid #e5e5e5;border-radius:14px;padding:15px;font-size:15px;font-weight:700;color:#191919;text-decoration:none}
   .artist-bigbang{color:#3d3d3d;font-weight:800}
   .artist-gd{color:#c94f4f;font-weight:800}
   .artist-taeyang{color:#1971c2;font-weight:800}
@@ -121,10 +127,15 @@
 
 <!-- 투표 -->
 <section class="tab" id="tab-vote">
+  <div class="card mw-card">
+    <p class="mw-label">⬇️ 빅뱅 총공팀</p>
+    <h2 class="mw-title">뮤직웨이브 링크</h2>
+    <a class="mw-link" href="https://kko.to/ThbTtFFPel">https://kko.to/ThbTtFFPel</a>
+    <button class="copybtn" id="mw-copy">링크 복사하기</button>
+    <a class="mw-open" href="https://kko.to/ThbTtFFPel">링크 열기</a>
+  </div>
   <div class="card"><h2>투표 안내</h2>
-    <p class="note">진행 중인 투표 일정은 총공팀 공지를 확인해 주세요.<br>
-    ⬇️ 빅뱅 총공팀 뮤직웨이브 링크<br>
-    <a href="https://kko.to/ThbTtFFPel">https://kko.to/ThbTtFFPel</a></p>
+    <p class="note">진행 중인 투표 일정은 총공팀 공지를 확인해 주세요.</p>
   </div>
 </section>
 
@@ -453,6 +464,18 @@ document.querySelectorAll(".subtabs button").forEach(btn => {
     document.getElementById("sub-trend").style.display = btn.dataset.sub === "trend" ? "" : "none";
     document.getElementById("sub-peak").style.display = btn.dataset.sub === "peak" ? "" : "none";
   });
+});
+
+document.getElementById("mw-copy").addEventListener("click", async e => {
+  const url = "https://kko.to/ThbTtFFPel";
+  try { await navigator.clipboard.writeText(url); }
+  catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  e.target.textContent = "복사됐어요";
+  setTimeout(() => e.target.textContent = "링크 복사하기", 1500);
 });
 
 buildNotices();
