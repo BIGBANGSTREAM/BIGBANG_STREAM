@@ -148,7 +148,7 @@ const FALLBACK = {
   timeLabel: "12월 16일 22시 기준 (마지막 확인값)",
   charts: {
     melonTop:  { giiirip: 18, biiig: 46 },
-    melonHot:  { giiirip: 2,  biiig: null },
+    melonHot:  { giiirip: 7,  biiig: null },
     melonDaily:{ giiirip: 18, biiig: 53 },
     genieRt:   { giiirip: 30, biiig: 84 },
     genieDaily:{ giiirip: 26, biiig: 57 },
@@ -164,7 +164,7 @@ const FALLBACK = {
 };
 const CHARTS = [
   { key: "melonTop",   label: "멜론 TOP100",   path: "/chart/melon/top100",     platform: "melon", trend: "/chart/melon/top100/trend/ranking/",     hourly: true },
-  { key: "melonHot",   label: "멜론 HOT100",   path: "/chart/melon/hot100-d30", platform: "melon", trend: "/chart/melon/hot100-d30/trend/ranking/", hourly: true },
+  { key: "melonHot",   label: "멜론 HOT100 (100일)", path: "/chart/melon/hot100-d100", platform: "melon", trend: "/chart/melon/hot100-d100/trend/ranking/", hourly: true },
   { key: "melonDaily", label: "멜론 일간",     path: "/chart/melon/daily",      platform: "melon", trend: "/chart/melon/daily/trend/ranking/",      hourly: false },
   { key: "genieRt",    label: "지니 실시간",   path: "/chart/genie/realtime",   platform: "genie", trend: "/chart/genie/realtime/trend/ranking/",   hourly: true },
   { key: "genieDaily", label: "지니 일간",     path: "/chart/genie/daily",      platform: "genie", trend: "/chart/genie/daily/trend/ranking/",      hourly: false },
@@ -255,9 +255,10 @@ async function loadTrendsAndPeaks() {
       try {
         const pp = await fetchGuyso(c.trend + id);
         const rows = pp.data.data;
-        const peak = rows.reduce((a, r) => (a == null || r.ranking < a.ranking) ? r : a, null);
+        const validRows = rows.filter(r => Number.isFinite(r.ranking) && r.ranking > 0);
+        const peak = validRows.reduce((a, r) => (a == null || r.ranking < a.ranking) ? r : a, null);
         peakRows[c.key] = peakRows[c.key] || {};
-        peakRows[c.key][key] = peak ? peak.ranking + "위 <span class='sub'>" + peak.time.slice(5, 10).replace("-", "/") + "</span>" : "확인 중";
+        peakRows[c.key][key] = peak ? peak.ranking + "위" + (peak.time ? " <span class='sub'>" + peak.time.slice(5, 10).replace("-", "/") + "</span>" : "") : "확인 중";
         const recent = c.hourly ? rows.slice(-24) : rows.slice(-7);
         series.push({ color, points: recent.map(r => [c.hourly ? r.time.slice(11, 13) + "시" : r.time.slice(5, 10).replace("-", "/"), r.ranking]) });
         tableData[key] = recent;
@@ -286,9 +287,10 @@ async function loadTrendsAndPeaks() {
   }
 }
 function renderPeaks(peakRows) {
+  const safePeak = v => (typeof v === "string" && v && !v.includes("null") && !v.includes("undefined")) ? v : "확인 중";
   document.getElementById("peak-table").innerHTML = CHARTS.map(c =>
-    "<tr><td>" + c.label + '</td><td class="r">' + (peakRows[c.key]?.giiirip || "확인 중") +
-    '</td><td class="r">' + (peakRows[c.key]?.biiig || "확인 중") + "</td></tr>").join("") +
+    "<tr><td>" + c.label + '</td><td class="r">' + safePeak(peakRows[c.key]?.giiirip) +
+    '</td><td class="r">' + safePeak(peakRows[c.key]?.biiig) + "</td></tr>").join("") +
     '<tr><td>스포티파이 한국 일간</td><td class="r">확인 중</td><td class="r">확인 중</td></tr>' +
     '<tr><td>서클 디지털</td><td class="r">5위 <span class="sub">48주차</span></td><td class="r">4위 <span class="sub">36주차</span></td></tr>';
 }
