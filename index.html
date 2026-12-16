@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIGBANG STREAM</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:#191919;padding-bottom:76px}
+  header{padding:20px 16px 8px;max-width:720px;margin:0 auto}
+  header h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  header p{font-size:12px;color:#888;margin-top:4px}
+  main{max-width:720px;margin:0 auto;padding:8px 16px 24px}
+  .card{border:1px solid #eee;border-radius:16px;padding:16px;margin:12px 0;background:#fff}
+  .card h2{font-size:15px;font-weight:700;margin-bottom:10px}
+  .sub{font-size:11px;color:#999;font-weight:400}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .mini{border:1px solid #f0f0f0;border-radius:12px;padding:12px}
+  .mini .label{font-size:11px;color:#888}
+  .mini .rank{font-size:26px;font-weight:800;margin-top:2px}
+  .mini .rank small{font-size:13px;font-weight:600;color:#888}
+  .up{color:#e03131}.down{color:#1971c2}.same{color:#aaa}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 4px;border-bottom:1px solid #f5f5f5;text-align:left}
+  th{color:#888;font-weight:600;font-size:11px}
+  td.r,th.r{text-align:right}
+  .scrollbox{max-height:220px;overflow-y:auto}
+  .scrollbox thead th{position:sticky;top:0;background:#fff}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:12px 0 10px;font-size:12px;color:#999;cursor:pointer;font-family:inherit}
+  nav button.on{color:#191919;font-weight:800}
+  .tab{display:none}.tab.on{display:block}
+  .subtabs{display:flex;gap:8px;margin:12px 0 4px}
+  .subtabs button{border:1px solid #e5e5e5;background:#fff;border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:inherit;color:#666}
+  .subtabs button.on{background:#191919;color:#fff;border-color:#191919;font-weight:700}
+  details{border:1px solid #eee;border-radius:16px;margin:12px 0;background:#fff}
+  summary{padding:16px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"›";float:right;color:#bbb;font-size:18px}
+  details[open] summary::after{transform:rotate(90deg)}
+  .notice-body{padding:0 16px 16px}
+  .inputs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .inputs label{font-size:10px;color:#888;display:block}
+  .inputs input{width:100%;border:1px solid #e5e5e5;border-radius:8px;padding:7px 4px;font-size:14px;text-align:center;font-family:inherit}
+  textarea{width:100%;border:1px solid #f0f0f0;border-radius:12px;padding:12px;font-size:14px;line-height:1.55;font-family:inherit;resize:vertical;background:#fafafa}
+  .copybtn{width:100%;margin-top:10px;background:#191919;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .artist-bigbang{color:#3d3d3d;font-weight:800}
+  .artist-gd{color:#c94f4f;font-weight:800}
+  .artist-taeyang{color:#1971c2;font-weight:800}
+  .artist-daesung{color:#d9a400;font-weight:800}
+  .note{font-size:12px;color:#888;line-height:1.6}
+  svg{width:100%;height:auto;display:block}
+  .legend{font-size:11px;color:#666;margin-top:4px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 0 10px}
+  footer{max-width:720px;margin:0 auto;padding:0 16px 16px;font-size:11px;color:#bbb;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>👑 BIGBANG STREAM</h1>
+  <p id="status">차트 불러오는 중…</p>
+</header>
+<main>
+
+<!-- 오늘 -->
+<section class="tab on" id="tab-today">
+  <div class="grid3">
+    <div class="mini"><div class="label">기립 · 멜론 TOP100</div><div class="rank" id="today-g-top">-</div></div>
+    <div class="mini"><div class="label">BiiiG · 멜론 TOP100</div><div class="rank" id="today-b-top">-</div></div>
+    <div class="mini"><div class="label">기립 · 멜론 일간</div><div class="rank" id="today-g-daily">-</div></div>
+  </div>
+  <div class="card"><h2>플랫폼별 순위 <span class="sub" id="today-time"></span></h2>
+    <table><thead><tr><th>차트</th><th class="r">기립 (GiiiRIP)</th><th class="r">BiiiG</th></tr></thead>
+    <tbody id="today-table"></tbody></table>
+  </div>
+  <div class="card"><h2>서클 디지털 차트 <span class="sub">49주차 · 11/29~12/5</span></h2>
+    <table><tbody>
+      <tr><td>기립 (GiiiRIP)</td><td class="r"><b>11위</b> · 7,658,306점</td></tr>
+      <tr><td>BiiiG</td><td class="r"><b>63위</b> · 3,719,497점</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><h2>스포티파이 한국 일간 <span class="sub">12/14 기준</span></h2>
+    <table><tbody>
+      <tr><td>기립 (GiiiRIP)</td><td class="r"><b>19위</b> · 40,143</td></tr>
+      <tr><td>BiiiG</td><td class="r"><b>176위</b> · 13,721</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- 차트 -->
+<section class="tab" id="tab-chart">
+  <div class="subtabs">
+    <button class="on" data-sub="trend">추이</button>
+    <button data-sub="peak">피크</button>
+  </div>
+  <div id="sub-trend"></div>
+  <div id="sub-peak" style="display:none">
+    <div class="card"><h2>피크 기록 <span class="sub">발매 후 최고 순위</span></h2>
+      <table><thead><tr><th>차트</th><th class="r">기립</th><th class="r">BiiiG</th></tr></thead>
+      <tbody id="peak-table"></tbody></table>
+      <p class="note" style="margin-top:8px">가이섬 기록 기준. 확인 안 되는 항목은 확인 중으로 표시해요.</p>
+    </div>
+    <div class="card"><h2>멜론 일간 이용자 추이 <span class="sub">최근 7일</span></h2>
+      <div id="listeners"></div>
+      <p class="legend"><span class="dot" style="background:#e03131"></span>기립<span class="dot" style="background:#1971c2"></span>BiiiG · 증가 빨강 / 감소 파랑</p>
+    </div>
+  </div>
+</section>
+
+<!-- 공지 -->
+<section class="tab" id="tab-notice"></section>
+
+<!-- 일간 -->
+<section class="tab" id="tab-daily">
+  <p class="note" style="margin:8px 0">일간 차트인 중인 BIGBANG 그룹곡·솔로곡 (G-DRAGON·태양·대성)</p>
+  <div id="daily-list"><p class="note">불러오는 중…</p></div>
+</section>
+
+<!-- 투표 -->
+<section class="tab" id="tab-vote">
+  <div class="card"><h2>투표 안내</h2>
+    <p class="note">진행 중인 투표 일정은 총공팀 공지를 확인해 주세요.<br>
+    ⬇️ 빅뱅 총공팀 뮤직웨이브 링크<br>
+    <a href="https://kko.to/ThbTtFFPel">https://kko.to/ThbTtFFPel</a></p>
+  </div>
+</section>
+
+</main>
+<footer>출처: 가이섬(가이섬.com) · 서클차트 · Kworb<br>순위는 각 차트 발표 기준이며, 불러오지 못하면 마지막 확인값을 기준 시점과 함께 표시해요.</footer>
+
+<nav>
+  <button class="on" data-tab="today">오늘</button>
+  <button data-tab="chart">차트</button>
+  <button data-tab="notice">공지</button>
+  <button data-tab="daily">일간</button>
+  <button data-tab="vote">투표</button>
+</nav>
+
+<script>
+const GUYSO = "https://xn--o39an51b2re.com";
+const SONGS = {
+  giiirip: { name: "기립 (GiiiRIP)", short: "기립 (GiiiRIP)", ids: { melon: "604028779", genie: "117932630", bugs: "6518333", flo: "618756865" } },
+  biiig:   { name: "BiiiG", short: "BiiiG", ids: { melon: "602839323", genie: "116476809", bugs: "6502948", flo: null } }
+};
+// 마지막 확인값 (2026-12-16 22시 / 일간 12-15) — 실시간 fetch 실패 시 표시
+const FALLBACK = {
+  timeLabel: "12월 16일 22시 기준 (마지막 확인값)",
+  charts: {
+    melonTop:  { giiirip: 18, biiig: 46 },
+    melonHot:  { giiirip: 2,  biiig: null },
+    melonDaily:{ giiirip: 18, biiig: 53 },
+    genieRt:   { giiirip: 30, biiig: 84 },
+    genieDaily:{ giiirip: 26, biiig: 57 },
+    bugsRt:    { giiirip: 14, biiig: 96 },
+    bugsDaily: { giiirip: 12, biiig: 83 },
+    flo:       { giiirip: 64, biiig: null }
+  },
+  listeners: [
+    ["12/9", 97288, 61411], ["12/10", 97793, 61149], ["12/11", 101981, 62787],
+    ["12/12", 92676, 56713], ["12/13", 91556, 54650], ["12/14", 91605, 57841],
+    ["12/15", 90962, 58411]
+  ]
+};
+const CHARTS = [
+  { key: "melonTop",   label: "멜론 TOP100",   path: "/chart/melon/top100",     platform: "melon", trend: "/chart/melon/top100/trend/ranking/",     hourly: true },
+  { key: "melonHot",   label: "멜론 HOT100",   path: "/chart/melon/hot100-d30", platform: "melon", trend: "/chart/melon/hot100-d30/trend/ranking/", hourly: true },
+  { key: "melonDaily", label: "멜론 일간",     path: "/chart/melon/daily",      platform: "melon", trend: "/chart/melon/daily/trend/ranking/",      hourly: false },
+  { key: "genieRt",    label: "지니 실시간",   path: "/chart/genie/realtime",   platform: "genie", trend: "/chart/genie/realtime/trend/ranking/",   hourly: true },
+  { key: "genieDaily", label: "지니 일간",     path: "/chart/genie/daily",      platform: "genie", trend: "/chart/genie/daily/trend/ranking/",      hourly: false },
+  { key: "bugsRt",     label: "벅스 실시간",   path: "/chart/bugs/realtime",    platform: "bugs",  trend: "/chart/bugs/realtime/trend/ranking/",    hourly: true },
+  { key: "bugsDaily",  label: "벅스 일간",     path: "/chart/bugs/daily",       platform: "bugs",  trend: "/chart/bugs/daily/trend/ranking/",       hourly: false },
+  { key: "flo",        label: "FLO 24시간",    path: "/chart/flo/24hour",       platform: "flo",   trend: "/chart/flo/24hour/trend/ranking/",       hourly: true }
+];
+let current = JSON.parse(JSON.stringify(FALLBACK.charts));
+let prevRanks = {};
+let listenerRows = FALLBACK.listeners.slice();
+let liveOk = false;
+
+async function fetchGuyso(path) {
+  const res = await fetch(GUYSO + path);
+  if (!res.ok) throw new Error(res.status);
+  const html = await res.text();
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const el = doc.getElementById("__NEXT_DATA__");
+  if (!el) throw new Error("no data");
+  return JSON.parse(el.textContent).props.pageProps;
+}
+function findSong(entries, name) {
+  return entries.find(e => e.song && e.song.name === name) || null;
+}
+function fmtRank(v) { return v == null ? "차트아웃" : v + "위"; }
+function changeHtml(cur, prev) {
+  if (cur == null || prev == null || prev === 0) return "";
+  const d = prev - cur;
+  if (d > 0) return ' <span class="up">▲' + d + "</span>";
+  if (d < 0) return ' <span class="down">▼' + (-d) + "</span>";
+  return ' <span class="same">-</span>';
+}
+
+function renderToday(timeLabel) {
+  document.getElementById("today-time").textContent = timeLabel || "";
+  const g = current.melonTop.giiirip, b = current.melonTop.biiig, gd = current.melonDaily.giiirip;
+  document.getElementById("today-g-top").innerHTML = g == null ? "아웃" : g + "<small>위</small>" + changeHtml(g, prevRanks.melonTop?.giiirip);
+  document.getElementById("today-b-top").innerHTML = b == null ? "아웃" : b + "<small>위</small>" + changeHtml(b, prevRanks.melonTop?.biiig);
+  document.getElementById("today-g-daily").innerHTML = gd == null ? "아웃" : gd + "<small>위</small>";
+  document.getElementById("today-table").innerHTML = CHARTS.map(c =>
+    "<tr><td>" + c.label + '</td><td class="r"><b>' + fmtRank(current[c.key].giiirip) + "</b>" +
+    changeHtml(current[c.key].giiirip, prevRanks[c.key]?.giiirip) +
+    '</td><td class="r"><b>' + fmtRank(current[c.key].biiig) + "</b>" +
+    changeHtml(current[c.key].biiig, prevRanks[c.key]?.biiig) + "</td></tr>"
+  ).join("");
+}
+
+// ---------- 추이 그래프 ----------
+function lineChart(series, invert) {
+  const W = 640, H = 180, P = 28;
+  const all = series.flatMap(s => s.points.map(p => p[1])).filter(v => v != null);
+  if (!all.length) return '<p class="note">확인 중</p>';
+  let min = Math.min(...all), max = Math.max(...all);
+  if (min === max) { min -= 1; max += 1; }
+  const n = Math.max(...series.map(s => s.points.length));
+  const x = i => P + (W - P * 2) * (n <= 1 ? 0.5 : i / (n - 1));
+  const y = v => invert
+    ? P + (H - P * 2) * ((v - min) / (max - min))
+    : H - P - (H - P * 2) * ((v - min) / (max - min));
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '">';
+  series.forEach(s => {
+    const pts = s.points.map((p, i) => p[1] == null ? null : x(i).toFixed(1) + "," + y(p[1]).toFixed(1)).filter(Boolean);
+    if (pts.length > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.5" points="' + pts.join(" ") + '"/>';
+    s.points.forEach((p, i) => {
+      if (p[1] != null) svg += '<circle cx="' + x(i) + '" cy="' + y(p[1]) + '" r="3" fill="' + s.color + '"><title>' + p[0] + " " + p[1] + "</title></circle>";
+    });
+  });
+  const labels = series[0].points;
+  labels.forEach((p, i) => {
+    if (i % Math.ceil(n / 6) === 0 || i === n - 1)
+      svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="11" fill="#aaa" text-anchor="middle">' + p[0] + "</text>";
+  });
+  return svg + "</svg>";
+}
+
+async function loadTrendsAndPeaks() {
+  const trendBox = document.getElementById("sub-trend");
+  const peakRows = {};
+  for (const c of CHARTS) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h2>" + c.label + ' <span class="sub">' + (c.hourly ? "최근 24시간" : "최근 7일") + '</span></h2><p class="note">불러오는 중…</p>';
+    trendBox.appendChild(card);
+    const series = [], tableData = {};
+    for (const [key, color] of [["giiirip", "#e03131"], ["biiig", "#1971c2"]]) {
+      const id = SONGS[key].ids[c.platform];
+      if (!id) { series.push({ color, points: [] }); peakRows[c.key] = peakRows[c.key] || {}; peakRows[c.key][key] = "확인 중"; continue; }
+      try {
+        const pp = await fetchGuyso(c.trend + id);
+        const rows = pp.data.data;
+        const peak = rows.reduce((a, r) => (a == null || r.ranking < a.ranking) ? r : a, null);
+        peakRows[c.key] = peakRows[c.key] || {};
+        peakRows[c.key][key] = peak ? peak.ranking + "위 <span class='sub'>" + peak.time.slice(5, 10).replace("-", "/") + "</span>" : "확인 중";
+        const recent = c.hourly ? rows.slice(-24) : rows.slice(-7);
+        series.push({ color, points: recent.map(r => [c.hourly ? r.time.slice(11, 13) + "시" : r.time.slice(5, 10).replace("-", "/"), r.ranking]) });
+        tableData[key] = recent;
+        if (c.key === "melonDaily" && key === "giiirip") window._gDailyRows = rows;
+        if (c.key === "melonDaily" && key === "biiig") window._bDailyRows = rows;
+      } catch (e) {
+        series.push({ color, points: [] });
+        peakRows[c.key] = peakRows[c.key] || {};
+        peakRows[c.key][key] = c.key === "genieDaily" ? (key === "giiirip" ? "23위 <span class='sub'>11/30</span>" : "2위 <span class='sub'>8/23</span>") : "확인 중";
+      }
+    }
+    const labels = (tableData.giiirip || tableData.biiig || []).map(r => c.hourly ? r.time.slice(11, 13) + "시" : r.time.slice(5, 10).replace("-", "/"));
+    const gMap = {}, bMap = {};
+    (tableData.giiirip || []).forEach(r => gMap[r.time] = r.ranking);
+    (tableData.biiig || []).forEach(r => bMap[r.time] = r.ranking);
+    const times = [...new Set([...Object.keys(gMap), ...Object.keys(bMap)])].sort();
+    const rowsHtml = times.slice().reverse().map(t =>
+      "<tr><td>" + (c.hourly ? t.slice(11, 13) + "시" : t.slice(5, 10).replace("-", "/")) +
+      '</td><td class="r">' + (gMap[t] ?? "-") + '</td><td class="r">' + (bMap[t] ?? "-") + "</td></tr>").join("");
+    card.innerHTML = "<h2>" + c.label + ' <span class="sub">' + (c.hourly ? "최근 24시간" : "최근 7일") + "</span></h2>" +
+      lineChart(series, true) +
+      '<p class="legend"><span class="dot" style="background:#e03131"></span>기립<span class="dot" style="background:#1971c2"></span>BiiiG</p>' +
+      (rowsHtml ? '<div class="scrollbox"><table><thead><tr><th>' + (c.hourly ? "시간" : "날짜") + '</th><th class="r">기립</th><th class="r">BiiiG</th></tr></thead><tbody>' + rowsHtml + "</tbody></table></div>" : "");
+    renderPeaks(peakRows);
+    renderListeners();
+  }
+}
+function renderPeaks(peakRows) {
+  document.getElementById("peak-table").innerHTML = CHARTS.map(c =>
+    "<tr><td>" + c.label + '</td><td class="r">' + (peakRows[c.key]?.giiirip || "확인 중") +
+    '</td><td class="r">' + (peakRows[c.key]?.biiig || "확인 중") + "</td></tr>").join("") +
+    '<tr><td>스포티파이 한국 일간</td><td class="r">확인 중</td><td class="r">확인 중</td></tr>' +
+    '<tr><td>서클 디지털</td><td class="r">5위 <span class="sub">48주차</span></td><td class="r">4위 <span class="sub">36주차</span></td></tr>';
+}
+function renderListeners() {
+  if (window._gDailyRows && window._bDailyRows) {
+    const bMap = {};
+    window._bDailyRows.forEach(r => bMap[r.time] = r.count);
+    listenerRows = window._gDailyRows.slice(-7).map(r => [r.time.slice(5, 10).replace("-", "/"), r.count, bMap[r.time] ?? null]);
+  }
+  const series = [
+    { color: "#e03131", points: listenerRows.map(r => [r[0], r[1]]) },
+    { color: "#1971c2", points: listenerRows.map(r => [r[0], r[2]]) }
+  ];
+  const diff = (rows, i, col) => {
+    if (i === 0 || rows[i][col] == null || rows[i - 1][col] == null) return "";
+    const d = rows[i][col] - rows[i - 1][col];
+    if (d > 0) return ' <span class="up">▲' + d.toLocaleString() + "</span>";
+    if (d < 0) return ' <span class="down">▼' + (-d).toLocaleString() + "</span>";
+    return "";
+  };
+  document.getElementById("listeners").innerHTML = lineChart(series, false) +
+    '<div class="scrollbox"><table><thead><tr><th>날짜</th><th class="r">기립</th><th class="r">BiiiG</th></tr></thead><tbody>' +
+    listenerRows.map((r, i) => "<tr><td>" + r[0] + '</td><td class="r">' + (r[1]?.toLocaleString() ?? "-") + diff(listenerRows, i, 1) +
+      '</td><td class="r">' + (r[2]?.toLocaleString() ?? "-") + diff(listenerRows, i, 2) + "</td></tr>").reverse().join("") +
+    "</tbody></table></div>";
+}
+
+// ---------- 공지 ----------
+const TEMPLATES = [
+  { id: "freezing", title: "🌙 자정 프리징 공지", head: "🌙 BIGBANG 차트 안내", when: () => dateStr() + " 01시 차트 (프리징)", ask: "프리징에도 스밍 계속 부탁드려요 🙂", src: "rt" },
+  { id: "commute", title: "🚗 출근길 공지", head: "🚗 BIGBANG 출근길 차트 안내", when: () => dateStr() + " 08시 차트", ask: "출근길 스밍으로 하루 시작해요 🙂", src: "rt" },
+  { id: "lunch", title: "☀️ 점심 일간 공지", head: "☀️ BIGBANG 일간 차트 안내", when: () => dateStr() + " 일간차트", ask: null, src: "daily" },
+  { id: "evening", title: "🚗 퇴근길 공지", head: "🚗 BIGBANG 퇴근길 차트 안내", when: () => dateStr() + " 18시 차트", ask: "퇴근길 스밍 부탁드려요 🙂", src: "rt" }
+];
+function dateStr() { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); }
+function noticeText(t, v) {
+  const line = (name, m, others) => {
+    const o = others.filter(x => x[1]).map(x => x[0] + " " + x[1]).join(" · ");
+    return name + "\n멜론 " + (m || "[]") + "위" + (o ? "\n" + o : "");
+  };
+  let ask = t.ask;
+  if (t.id === "lunch") {
+    const rows = listenerRows;
+    const decreased = rows.length >= 2 && rows[rows.length - 1][1] < rows[rows.length - 2][1];
+    ask = decreased ? "어제보다 이용자가 줄었어요 🥲\n" : "";
+  }
+  return t.head + "\n" + t.when() + "\n\n" +
+    line("기립 (GiiiRIP)", v.gMelon, [["지니", v.gGenie], ["벅스", v.gBugs], ["FLO", v.gFlo]]) + "\n\n" +
+    line("BiiiG", v.bMelon, [["지니", v.bGenie], ["벅스", v.bBugs], ["FLO", v.bFlo]]) + "\n\n" +
+    (ask ? ask + "\n" : "") +
+    "⬇️ 빅뱅 총공팀 뮤직웨이브 링크\nhttps://kko.to/ThbTtFFPel\n#BIGBANG #빅뱅 #기립 #GiiiRIP #BiiiG";
+}
+function buildNotices() {
+  const box = document.getElementById("tab-notice");
+  box.innerHTML = "";
+  TEMPLATES.forEach(t => {
+    const d = document.createElement("details");
+    const fields = [["gMelon", "기립 멜론"], ["gGenie", "기립 지니"], ["gBugs", "기립 벅스"], ["gFlo", "기립 FLO"],
+                    ["bMelon", "BiiiG 멜론"], ["bGenie", "BiiiG 지니"], ["bBugs", "BiiiG 벅스"], ["bFlo", "BiiiG FLO"]];
+    d.innerHTML = "<summary>" + t.title + '</summary><div class="notice-body">' +
+      '<div class="inputs">' + fields.map(f => "<div><label>" + f[1] + '</label><input inputmode="numeric" data-f="' + f[0] + '"></div>').join("") + "</div>" +
+      '<textarea rows="14"></textarea><button class="copybtn">복사하기</button></div>';
+    const inputs = d.querySelectorAll("input"), ta = d.querySelector("textarea");
+    const update = () => {
+      const v = {};
+      inputs.forEach(i => v[i.dataset.f] = i.value.trim());
+      ta.value = noticeText(t, v);
+    };
+    inputs.forEach(i => i.addEventListener("input", update));
+    d.querySelector(".copybtn").addEventListener("click", async e => {
+      try { await navigator.clipboard.writeText(ta.value); e.target.textContent = "복사됐어요"; }
+      catch (_) { ta.select(); document.execCommand("copy"); e.target.textContent = "복사됐어요"; }
+      setTimeout(() => e.target.textContent = "복사하기", 1500);
+    });
+    d._fill = () => {
+      const src = t.src === "daily"
+        ? { gMelon: current.melonDaily.giiirip, gGenie: current.genieDaily.giiirip, gBugs: current.bugsDaily.giiirip, gFlo: current.flo.giiirip,
+            bMelon: current.melonDaily.biiig, bGenie: current.genieDaily.biiig, bBugs: current.bugsDaily.biiig, bFlo: current.flo.biiig }
+        : { gMelon: current.melonTop.giiirip, gGenie: current.genieRt.giiirip, gBugs: current.bugsRt.giiirip, gFlo: current.flo.giiirip,
+            bMelon: current.melonTop.biiig, bGenie: current.genieRt.biiig, bBugs: current.bugsRt.biiig, bFlo: current.flo.biiig };
+      inputs.forEach(i => { if (src[i.dataset.f] != null) i.value = src[i.dataset.f]; });
+      update();
+    };
+    box.appendChild(d);
+  });
+}
+function fillNotices() { document.querySelectorAll("#tab-notice details").forEach(d => d._fill && d._fill()); }
+
+// ---------- 일간 차트인 ----------
+const ARTIST_CLASS = [["BIGBANG", "artist-bigbang"], ["G-DRAGON", "artist-gd"], ["태양", "artist-taeyang"], ["대성", "artist-daesung"]];
+async function loadDaily() {
+  const box = document.getElementById("daily-list");
+  const sources = [
+    { label: "멜론 일간", path: "/chart/melon/daily" },
+    { label: "지니 일간", path: "/chart/genie/daily" },
+    { label: "벅스 일간", path: "/chart/bugs/daily" },
+    { label: "FLO 24시간", path: "/chart/flo/24hour" }
+  ];
+  let html = "";
+  for (const s of sources) {
+    try {
+      const pp = await fetchGuyso(s.path);
+      const rows = pp.data.data.filter(e => {
+        const names = (e.song.artists || []).map(a => a.name).join(" ");
+        return ARTIST_CLASS.some(([a]) => names.includes(a));
+      });
+      html += '<div class="card"><h2>' + s.label + ' <span class="sub">' + (pp.data.time || "").slice(0, 10) + "</span></h2>" +
+        (rows.length ? "<table><tbody>" + rows.map(e => {
+          const artist = (e.song.artists || []).map(a => a.name).join(", ");
+          const cls = (ARTIST_CLASS.find(([a]) => artist.includes(a)) || [])[1] || "";
+          return "<tr><td style='width:52px'><b>" + e.ranking + "위</b></td><td>" + e.song.name +
+            ' <span class="' + cls + '">' + artist + "</span></td></tr>";
+        }).join("") + "</tbody></table>" : '<p class="note">차트인 곡 없음</p>') + "</div>";
+    } catch (e) {
+      html += '<div class="card"><h2>' + s.label + '</h2><p class="note">불러오지 못했어요. 잠시 후 새로고침해 주세요.</p></div>';
+    }
+    box.innerHTML = html;
+  }
+}
+
+// ---------- 초기화 ----------
+async function loadCurrent() {
+  let timeLabel = FALLBACK.timeLabel;
+  try {
+    const results = await Promise.all(CHARTS.map(async c => {
+      const pp = await fetchGuyso(c.path);
+      return [c, pp];
+    }));
+    results.forEach(([c, pp]) => {
+      const g = findSong(pp.data.data, SONGS.giiirip.name);
+      const b = findSong(pp.data.data, SONGS.biiig.name);
+      current[c.key] = { giiirip: g ? g.ranking : null, biiig: b ? b.ranking : null };
+      prevRanks[c.key] = { giiirip: g ? g.previous : null, biiig: b ? b.previous : null };
+      if (c.key === "melonTop" && pp.data.time) {
+        const t = pp.data.time;
+        timeLabel = parseInt(t.slice(5, 7)) + "월 " + parseInt(t.slice(8, 10)) + "일 " + parseInt(t.slice(11, 13)) + "시 기준";
+      }
+    });
+    liveOk = true;
+    document.getElementById("status").textContent = timeLabel + " · 가이섬 실시간 반영";
+  } catch (e) {
+    document.getElementById("status").textContent = FALLBACK.timeLabel + " · 실시간 불러오기 실패";
+  }
+  renderToday(timeLabel);
+  fillNotices();
+}
+
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b === btn));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + btn.dataset.tab));
+    window.scrollTo(0, 0);
+  });
+});
+document.querySelectorAll(".subtabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".subtabs button").forEach(b => b.classList.toggle("on", b === btn));
+    document.getElementById("sub-trend").style.display = btn.dataset.sub === "trend" ? "" : "none";
+    document.getElementById("sub-peak").style.display = btn.dataset.sub === "peak" ? "" : "none";
+  });
+});
+
+buildNotices();
+renderToday(FALLBACK.timeLabel);
+renderPeaks({});
+renderListeners();
+fillNotices();
+loadCurrent();
+loadTrendsAndPeaks().then(fillNotices);
+loadDaily();
+</script>
+</body>
+</html>
