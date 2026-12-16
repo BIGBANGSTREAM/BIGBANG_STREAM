@@ -77,6 +77,14 @@
   .summary .name{font-size:15px;font-weight:800}
   .summary .detail{font-size:13px;color:#666;line-height:1.6;margin-top:6px}
   .bar{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:8px}
+  .todo-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .todo-item{display:flex;align-items:center;gap:10px;border:1px solid #f0f0f0;border-radius:14px;padding:12px;background:#fff}
+  .todo-item input[type="checkbox"]{width:20px;height:20px;flex:0 0 auto;accent-color:#191919;cursor:pointer}
+  .todo-text{flex:1;min-width:0}
+  .todo-text label{display:block;font-size:14px;font-weight:700;cursor:pointer;line-height:1.4}
+  .todo-text .note{font-size:11px}
+  .todo-item.done .todo-text label{color:#aaa;text-decoration:line-through}
+  .todo-open{flex:0 0 auto;border:1px solid #e5e5e5;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:#191919;text-decoration:none;background:#fafafa}
   footer{max-width:720px;margin:0 auto;padding:0 16px 16px;font-size:11px;color:#bbb;line-height:1.6}
 </style>
 </head>
@@ -102,12 +110,6 @@
     <table><tbody>
       <tr><td>기립 (GiiiRIP)</td><td class="r"><b>11위</b> · 7,658,306점</td></tr>
       <tr><td>BiiiG</td><td class="r"><b>63위</b> · 3,719,497점</td></tr>
-    </tbody></table>
-  </div>
-  <div class="card"><h2>스포티파이 한국 일간 <span class="sub">12/14 기준</span></h2>
-    <table><tbody>
-      <tr><td>기립 (GiiiRIP)</td><td class="r"><b>19위</b> · 40,143</td></tr>
-      <tr><td>BiiiG</td><td class="r"><b>176위</b> · 13,721</td></tr>
     </tbody></table>
   </div>
   <div class="card mw-card mw-small">
@@ -158,13 +160,42 @@
 
 <!-- 투표 -->
 <section class="tab" id="tab-vote">
-  <div class="card mw-card">
-    <p class="mw-label">멜론 주간인기상</p>
-    <h2 class="mw-title">BIGBANG 기립 투표</h2>
-    <p class="note" style="margin-bottom:14px">멜론 주간인기상에서 BIGBANG ‘기립 (GiiiRIP)’에 투표해 주세요.</p>
-    <a class="mw-link" href="https://into.melon.com/weeklyaward" target="_blank" rel="noopener">https://into.melon.com/weeklyaward</a>
-    <button class="copybtn mw-copy" data-copy-url="https://into.melon.com/weeklyaward">링크 복사하기</button>
-    <a class="mw-open" href="https://into.melon.com/weeklyaward" target="_blank" rel="noopener">링크 열기</a>
+  <div class="card">
+    <h2>매일 투두리스트</h2>
+    <ul class="todo-list">
+      <li class="todo-item">
+        <input type="checkbox" id="todo-weekly" data-todo="weekly">
+        <div class="todo-text">
+          <label for="todo-weekly">멜론 주간인기상 투표하기</label>
+          <p class="note">BIGBANG ‘기립 (GiiiRIP)’에 투표해 주세요.</p>
+        </div>
+        <a class="todo-open" href="https://into.melon.com/weeklyaward" target="_blank" rel="noopener">링크 열기</a>
+      </li>
+      <li class="todo-item">
+        <input type="checkbox" id="todo-musicwave" data-todo="musicwave">
+        <div class="todo-text">
+          <label for="todo-musicwave">멜론 뮤직웨이브 접속하기</label>
+          <p class="note">빅뱅 총공팀 뮤직웨이브에 접속해 주세요.</p>
+        </div>
+        <a class="todo-open" href="https://kko.to/ThbTtFFPel" target="_blank" rel="noopener">링크 열기</a>
+      </li>
+      <li class="todo-item">
+        <input type="checkbox" id="todo-genie" data-todo="genie">
+        <div class="todo-text">
+          <label for="todo-genie">지니 음악나누기</label>
+          <p class="note">글에서 잔여분이 있는 링크를 확인해 주세요.</p>
+        </div>
+        <a class="todo-open" href="https://m.dcinside.com/board/bigbangvip/291204" target="_blank" rel="noopener">링크 열기</a>
+      </li>
+      <li class="todo-item">
+        <input type="checkbox" id="todo-youtube" data-todo="youtube">
+        <div class="todo-text">
+          <label for="todo-youtube">유튜브 조회수 올리기</label>
+          <p class="note">기립 (GiiiRIP) FILM을 봐 주세요.</p>
+        </div>
+        <a class="todo-open" href="https://www.youtube.com/watch?v=4EFxXjiWDOM" target="_blank" rel="noopener">링크 열기</a>
+      </li>
+    </ul>
   </div>
   <div class="card"><h2>투표 안내</h2>
     <p class="note">진행 중인 투표 일정은 총공팀 공지를 확인해 주세요.</p>
@@ -254,7 +285,10 @@ function renderToday(timeLabel) {
     changeHtml(current[c.key].giiirip, prevRanks[c.key]?.giiirip) +
     '</td><td class="r"><b>' + fmtRank(current[c.key].biiig) + "</b>" +
     changeHtml(current[c.key].biiig, prevRanks[c.key]?.biiig) + "</td></tr>"
-  ).join("");
+  ).join("") +
+    '<tr><td>스포티파이 한국 일간 <span class="sub">12/14 기준</span></td>' +
+    '<td class="r"><b>19위</b>' + changeHtml(19, 21) + ' <span class="sub">40,143</span></td>' +
+    '<td class="r"><b>176위</b> <span class="sub">13,721</span></td></tr>';
 }
 
 // ---------- 추이 그래프 ----------
@@ -311,7 +345,7 @@ function buildTrendButtons(){
   pb.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
     selPlatform=b.dataset.platform;
     selType=PLATFORMS.find(x=>x.key===selPlatform).types[0][0];
-    buildTrendButtons(); renderTrend();
+buildTrendButtons(); renderTrend();
   }));
   tb.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
     selType=b.dataset.type; buildTrendButtons(); renderTrend();
@@ -611,6 +645,28 @@ document.querySelectorAll(".mw-copy").forEach(btn=>btn.addEventListener("click",
   e.target.textContent = "복사됐어요";
   setTimeout(() => e.target.textContent = "링크 복사하기", 1500);
 }));
+
+// ---------- 매일 투두리스트 (날짜가 바뀌면 초기화) ----------
+(function () {
+  const todayKey = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+  const storageKey = "bigbang-daily-todo";
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    if (saved.date !== todayKey) saved = { date: todayKey, done: {} };
+  } catch (_) {
+    saved = { date: todayKey, done: {} };
+  }
+  document.querySelectorAll("[data-todo]").forEach(box => {
+    box.checked = !!(saved.done && saved.done[box.dataset.todo]);
+    box.closest(".todo-item").classList.toggle("done", box.checked);
+    box.addEventListener("change", () => {
+      saved.done[box.dataset.todo] = box.checked;
+      box.closest(".todo-item").classList.toggle("done", box.checked);
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
+    });
+  });
+})();
 
 buildTrendButtons();
 renderTrend();
