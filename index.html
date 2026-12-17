@@ -43,6 +43,12 @@
   .inputs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
   .inputs label{font-size:10px;color:#888;display:block}
   .inputs input{width:100%;border:1px solid #e5e5e5;border-radius:8px;padding:7px 4px;font-size:14px;text-align:center;font-family:inherit}
+  .ask-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ask-check{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;cursor:pointer}
+  .ask-check input[type="checkbox"]{width:18px;height:18px;accent-color:#191919;cursor:pointer;margin:0}
+  .ask-text{flex:1;min-width:0;border:1px solid #e5e5e5;border-radius:8px;padding:7px 10px;font-size:14px;font-family:inherit}
+  .ask-text:disabled{background:#fafafa;color:#aaa}
+  .ask-hint{font-size:11px;color:#888;margin:-4px 0 8px}
   textarea{width:100%;border:1px solid #f0f0f0;border-radius:12px;padding:12px;font-size:14px;line-height:1.55;font-family:inherit;resize:vertical;background:#fafafa}
   .copybtn{width:100%;margin-top:10px;background:#191919;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
   .mw-card{text-align:center;padding:28px 20px}
@@ -546,9 +552,8 @@ function noticeText(t, v) {
   };
   let ask = t.ask;
   if (t.id === "lunch") {
-    const rows = listenerRows;
-    const decreased = rows.length >= 2 && rows[rows.length - 1][1] < rows[rows.length - 2][1];
-    ask = decreased ? "어제보다 이용자가 줄었어요 🥲\n" : "";
+    const txt = (v.askText || "").trim();
+    ask = (v.askOn && txt) ? txt + "\n" : "";
   }
   return t.head + "\n" + t.when() + "\n\n" +
     line("기립 (GiiiRIP)", v.gMelon, v.gMelonPrev, [["지니", v.gGenie], ["벅스", v.gBugs], ["FLO", v.gFlo]]) + "\n\n" +
@@ -563,17 +568,29 @@ function buildNotices() {
     const d = document.createElement("details");
     const fields = [["gMelon", "기립 멜론"], ["gGenie", "기립 지니"], ["gBugs", "기립 벅스"], ["gFlo", "기립 FLO"],
                     ["bMelon", "BiiiG 멜론"], ["bGenie", "BiiiG 지니"], ["bBugs", "BiiiG 벅스"], ["bFlo", "BiiiG FLO"]];
+    const askRow = t.id === "lunch"
+      ? '<div class="ask-row"><label class="ask-check"><input type="checkbox" class="ask-on">이용자 문구</label>' +
+        '<input type="text" class="ask-text" value="어제보다 이용자가 줄었어요 🥲"></div>' +
+        '<p class="ask-hint"></p>'
+      : "";
     d.innerHTML = "<summary>" + t.title + '</summary><div class="notice-body">' +
       '<div class="inputs">' + fields.map(f => "<div><label>" + f[1] + '</label><input inputmode="numeric" data-f="' + f[0] + '"></div>').join("") + "</div>" +
+      askRow +
       '<textarea rows="14"></textarea><button class="copybtn">복사하기</button></div>';
-    const inputs = d.querySelectorAll("input"), ta = d.querySelector("textarea");
-    let melonPrev = {};
+    const inputs = d.querySelectorAll(".inputs input"), ta = d.querySelector("textarea");
+    const askOn = d.querySelector(".ask-on"), askText = d.querySelector(".ask-text"), askHint = d.querySelector(".ask-hint");
+    let melonPrev = {}, askTouched = false;
     const update = () => {
       const v = { ...melonPrev };
       inputs.forEach(i => v[i.dataset.f] = i.value.trim());
+      if (askOn) { v.askOn = askOn.checked; v.askText = askText.value; askText.disabled = !askOn.checked; }
       ta.value = noticeText(t, v);
     };
     inputs.forEach(i => i.addEventListener("input", update));
+    if (askOn) {
+      askOn.addEventListener("change", () => { askTouched = true; update(); });
+      askText.addEventListener("input", () => { askTouched = true; update(); });
+    }
     d.querySelector(".copybtn").addEventListener("click", async e => {
       try { await navigator.clipboard.writeText(ta.value); e.target.textContent = "복사됐어요"; }
       catch (_) { ta.select(); document.execCommand("copy"); e.target.textContent = "복사됐어요"; }
@@ -591,6 +608,18 @@ function buildNotices() {
         bMelonPrev: prevRanks[melonKey]?.biiig ?? null
       };
       inputs.forEach(i => { if (src[i.dataset.f] != null) i.value = src[i.dataset.f]; });
+      if (askOn) {
+        const rows = listenerRows;
+        if (rows.length >= 2 && rows[rows.length - 1][1] != null && rows[rows.length - 2][1] != null) {
+          const diff = rows[rows.length - 1][1] - rows[rows.length - 2][1];
+          if (!askTouched) askOn.checked = diff < 0;
+          askHint.textContent = "기립 멜론 일간 이용자 전일 대비 " +
+            (diff < 0 ? "▼" + Math.abs(diff).toLocaleString() : diff > 0 ? "▲" + diff.toLocaleString() : "변동 없음") +
+            (askTouched ? " · 직접 설정 중" : " · 자동 체크됨");
+        } else {
+          askHint.textContent = "이용자 증감 확인 중이에요";
+        }
+      }
       update();
     };
     box.appendChild(d);
