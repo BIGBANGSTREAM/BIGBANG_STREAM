@@ -443,11 +443,22 @@ function renderTrend(){
     return;
   }
   if(selType==="youtubeWeekly"){
-    period.textContent="주간";
-    const info=[["기립 (GiiiRIP)","#e03131","확인 중"],["BiiiG","#1971c2","확인 중"]];
-    summary.innerHTML=info.map(x=>'<div class="box"><div class="name"><span class="bar" style="background:'+x[1]+'"></span>'+x[0]+'</div><div class="detail">'+x[2]+"</div></div>").join("");
-    graph.innerHTML='<p class="note">추이 그래프는 확인 중이에요. 최신 확인값만 표시해요.</p>';
-    tableBox.innerHTML="";
+    period.textContent="주간 · 금~목 집계, 종료일 기준";
+    // 유튜브 한국 주간 인기곡(Top Songs) 확인 기록. 확인 불가한 주차는 비워 둠.
+    // 기립 11/20~11/26 4위 진입, BiiiG 8/21~8/27·8/28~9/3 1위.
+    const rows=[
+      ["8/20",null,3],["8/27",null,1],["9/3",null,1],["9/10",null,8],
+      ["9/17",null,null],["9/24",null,null],["10/1",null,null],["10/8",null,null],
+      ["10/15",null,null],["10/22",null,48],["10/29",null,null],["11/5",null,66],
+      ["11/12",null,83],["11/19",null,null],["11/26",4,null],["12/3",6,58],["12/10",7,73]
+    ];
+    const series=[{color:"#e03131",points:rows.map(r=>[r[0],r[1]])},{color:"#1971c2",points:rows.map(r=>[r[0],r[2]])}];
+    summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",series[0].points,false)+summaryBox("BiiiG","#1971c2",series[1].points,false);
+    graph.innerHTML=lineChart(series,true);
+    const fmt=rank=>rank==null?"—":"<b>"+rank+"위</b>";
+    tableBox.innerHTML='<div class="scrollbox"><table><thead><tr><th>종료일</th><th class="r">기립 (GiiiRIP)</th><th class="r">BiiiG</th></tr></thead><tbody>'+
+      rows.slice().reverse().map(r=>"<tr><td>"+r[0]+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+fmt(r[2])+"</td></tr>").join("")+"</tbody></table></div>";
+    note.innerHTML="출처: 유튜브 한국 주간 인기곡 차트 기록(Kworb·ChartRadar 등) · 확인 불가한 주차는 비워 뒀어요. 최신 12/4~12/10 집계.";
     return;
   }
   const c=CHARTS.find(x=>x.key===selType);
