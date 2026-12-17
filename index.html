@@ -106,10 +106,10 @@
     <table><thead><tr><th>차트</th><th class="r">기립 (GiiiRIP)</th><th class="r">BiiiG</th></tr></thead>
     <tbody id="today-table"></tbody></table>
   </div>
-  <div class="card"><h2>서클 디지털 차트 <span class="sub">49주차 · 11/29~12/5</span></h2>
+  <div class="card"><h2>서클 디지털 차트 <span class="sub">50주차 · 12/6~12/12</span></h2>
     <table><tbody>
-      <tr><td>기립 (GiiiRIP)</td><td class="r"><b>11위</b> · 7,658,306점</td></tr>
-      <tr><td>BiiiG</td><td class="r"><b>63위</b> · 3,719,497점</td></tr>
+      <tr><td>기립 (GiiiRIP)</td><td class="r"><b>19위</b> · 6,407,108점</td></tr>
+      <tr><td>BiiiG</td><td class="r"><b>68위</b> · 3,345,117점</td></tr>
     </tbody></table>
   </div>
   <div class="card mw-card mw-small">
@@ -423,10 +423,10 @@ function renderTrend(){
     return;
   }
   if(selType==="youtubeWeekly"||selType==="circleDigital"){
-    period.textContent=selType==="circleDigital"?"49주차 · 11/29~12/5":"주간";
+    period.textContent=selType==="circleDigital"?"50주차 · 12/6~12/12":"주간";
     const info={
       youtubeWeekly:[["기립 (GiiiRIP)","#e03131","확인 중"],["BiiiG","#1971c2","확인 중"]],
-      circleDigital:[["기립 (GiiiRIP)","#e03131","11위 · 7,658,306점"],["BiiiG","#1971c2","63위 · 3,719,497점"]]
+      circleDigital:[["기립 (GiiiRIP)","#e03131","19위 · 6,407,108점"],["BiiiG","#1971c2","68위 · 3,345,117점"]]
     }[selType];
     summary.innerHTML=info.map(x=>'<div class="box"><div class="name"><span class="bar" style="background:'+x[1]+'"></span>'+x[0]+'</div><div class="detail">'+x[2]+"</div></div>").join("");
     graph.innerHTML='<p class="note">추이 그래프는 확인 중이에요. 최신 확인값만 표시해요.</p>';
