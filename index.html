@@ -422,12 +422,29 @@ function renderTrend(){
     note.innerHTML="출처: Kworb 스포티파이 한국 일간 기록 · 순위와 스트림 수";
     return;
   }
-  if(selType==="youtubeWeekly"||selType==="circleDigital"){
-    period.textContent=selType==="circleDigital"?"50주차 · 12/6~12/12":"주간";
-    const info={
-      youtubeWeekly:[["기립 (GiiiRIP)","#e03131","확인 중"],["BiiiG","#1971c2","확인 중"]],
-      circleDigital:[["기립 (GiiiRIP)","#e03131","19위 · 6,407,108점"],["BiiiG","#1971c2","68위 · 3,345,117점"]]
-    }[selType];
+  if(selType==="circleDigital"){
+    period.textContent="34~50주차 · 주간";
+    // 서클차트 공식 디지털차트 주간 기록 (기립 47주차 진입, BiiiG 34주차 진입)
+    const rows=[
+      ["34주",null,null,3,12716790],["35주",null,null,3,14236815],["36주",null,null,4,11770797],
+      ["37주",null,null,7,10134434],["38주",null,null,13,8858045],["39주",null,null,15,7746409],
+      ["40주",null,null,18,6920225],["41주",null,null,22,6264935],["42주",null,null,33,5657041],
+      ["43주",null,null,37,4995181],["44주",null,null,44,4697545],["45주",null,null,55,4226072],
+      ["46주",null,null,60,3912288],["47주",53,4095645,60,3810155],["48주",5,12030297,53,4109690],
+      ["49주",11,7658306,63,3719497],["50주",19,6407108,68,3345117]
+    ];
+    const series=[{color:"#e03131",points:rows.map(r=>[r[0],r[1]])},{color:"#1971c2",points:rows.map(r=>[r[0],r[3]])}];
+    summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",series[0].points,false)+summaryBox("BiiiG","#1971c2",series[1].points,false);
+    graph.innerHTML=lineChart(series,true);
+    const fmt=(rank,score)=>rank==null?"—":"<b>"+rank+"위</b> · "+score.toLocaleString()+"점";
+    tableBox.innerHTML='<div class="scrollbox"><table><thead><tr><th>주차</th><th class="r">기립 (GiiiRIP)</th><th class="r">BiiiG</th></tr></thead><tbody>'+
+      rows.slice().reverse().map(r=>"<tr><td>"+r[0]+'</td><td class="r">'+fmt(r[1],r[2])+'</td><td class="r">'+fmt(r[3],r[4])+"</td></tr>").join("")+"</tbody></table></div>";
+    note.innerHTML="출처: 서클차트 공식 디지털차트 주간 순위·점수 (50주차 12/6~12/12)";
+    return;
+  }
+  if(selType==="youtubeWeekly"){
+    period.textContent="주간";
+    const info=[["기립 (GiiiRIP)","#e03131","확인 중"],["BiiiG","#1971c2","확인 중"]];
     summary.innerHTML=info.map(x=>'<div class="box"><div class="name"><span class="bar" style="background:'+x[1]+'"></span>'+x[0]+'</div><div class="detail">'+x[2]+"</div></div>").join("");
     graph.innerHTML='<p class="note">추이 그래프는 확인 중이에요. 최신 확인값만 표시해요.</p>';
     tableBox.innerHTML="";
