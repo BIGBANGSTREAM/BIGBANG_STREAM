@@ -144,7 +144,7 @@
     <div class="card"><h2>피크 기록 <span class="sub">발매 후 최고 순위</span></h2>
       <table><thead><tr><th>차트</th><th class="r">기립</th><th class="r">BiiiG</th></tr></thead>
       <tbody id="peak-table"></tbody></table>
-      <p class="note" style="margin-top:8px">가이섬 기록 기준. 확인 안 되는 항목은 확인 중으로 표시해요.</p>
+      <p class="note" style="margin-top:8px">가이섬 전체 기록과 발매 당시 보도를 대조한 검증값이에요.</p>
     </div>
   </div>
 </section>
@@ -470,40 +470,47 @@ function renderTrend(){
   tableBox.innerHTML=trendTableHtml(d.series[0].points,d.series[1].points,false);
 }
 async function loadTrendsAndPeaks() {
-  const peakRows = {};
   for (const c of CHARTS) {
     const series = [];
     for (const [key, color] of [["giiirip", "#e03131"], ["biiig", "#1971c2"]]) {
       const id = SONGS[key].ids[c.platform];
-      if (!id) { series.push({ color, points: [] }); peakRows[c.key] = peakRows[c.key] || {}; peakRows[c.key][key] = (c.key === "flo" && key === "biiig") ? "2위 <span class='sub'>8/20</span>" : "확인 중"; continue; }
+      if (!id) { series.push({ color, points: [] }); continue; }
       try {
         const pp = await fetchGuyso(c.trend + id);
         const rows = pp.data.data;
-        const validRows = rows.filter(r => Number.isFinite(r.ranking) && r.ranking > 0);
-        const peak = validRows.reduce((a, r) => (a == null || r.ranking < a.ranking) ? r : a, null);
-        peakRows[c.key] = peakRows[c.key] || {};
-        peakRows[c.key][key] = peak ? peak.ranking + "위" + (peak.time ? " <span class='sub'>" + peak.time.slice(5, 10).replace("-", "/") + "</span>" : "") : "확인 중";
         const recent = c.hourly ? rows.slice(-24) : rows.slice(-7);
         series.push({ color, points: recent.map(r => [c.hourly ? r.time.slice(11, 13) + "시" : r.time.slice(5, 10).replace("-", "/"), r.ranking]) });
         if (c.key === "melonDaily" && key === "giiirip") window._gDailyRows = rows;
         if (c.key === "melonDaily" && key === "biiig") window._bDailyRows = rows;
       } catch (e) {
         series.push({ color, points: [] });
-        peakRows[c.key] = peakRows[c.key] || {};
-        peakRows[c.key][key] = c.key === "genieDaily" ? (key === "giiirip" ? "23위 <span class='sub'>11/30</span>" : "2위 <span class='sub'>8/23</span>") : "확인 중";
       }
     }
     trendData[c.key]={series};
-    renderPeaks(peakRows);
     renderListeners();
     renderTrend();
   }
 }
-function renderPeaks(peakRows) {
-  const safePeak = v => (typeof v === "string" && v && !v.includes("null") && !v.includes("undefined")) ? v : "확인 중";
+// 피크는 검증값 하드코딩 (2026-12-17 확인). 가이섬 시간별 추이는 최근 구간만 반환해
+// BiiiG 발매 직후(8월) 피크가 잡히지 않으므로 실시간 fetch로 계산하지 않는다.
+// BiiiG: 발매 8/19 18시, 멜론 TOP100·지니·벅스 실시간 1위(당일 보도), HOT100 1위(8/20 오전 확인),
+// 멜론 일간 1위·벅스 일간 1위(8/19 차트), 지니 일간 2위(8/23, 가이섬 전체 기록),
+// FLO 2위(8/20, 디스패치·톱스타뉴스), 스포티파이 한국 일간 1위(8/19, Kworb), 서클 3위(34주차).
+// 기립: 가이섬 전체 기록 + 발매일 보도(TOP100 8위·HOT100 1위 11/20) 대조.
+const PEAKS = {
+  melonTop:   { giiirip: "8위 <span class='sub'>11/20</span>",  biiig: "1위 <span class='sub'>8/19</span>" },
+  melonHot:   { giiirip: "1위 <span class='sub'>11/20</span>",  biiig: "1위 <span class='sub'>8/20</span>" },
+  melonDaily: { giiirip: "9위 <span class='sub'>11/20</span>",  biiig: "1위 <span class='sub'>8/19</span>" },
+  genieRt:    { giiirip: "10위 <span class='sub'>11/20</span>", biiig: "1위 <span class='sub'>8/19</span>" },
+  genieDaily: { giiirip: "23위 <span class='sub'>11/30</span>", biiig: "2위 <span class='sub'>8/23</span>" },
+  bugsRt:     { giiirip: "1위 <span class='sub'>11/23</span>",  biiig: "1위 <span class='sub'>8/19</span>" },
+  bugsDaily:  { giiirip: "1위 <span class='sub'>11/23</span>",  biiig: "1위 <span class='sub'>8/19</span>" },
+  flo:        { giiirip: "17위 <span class='sub'>11/24</span>", biiig: "2위 <span class='sub'>8/20</span>" }
+};
+function renderPeaks() {
   document.getElementById("peak-table").innerHTML = CHARTS.map(c =>
-    "<tr><td>" + c.label + '</td><td class="r">' + safePeak(peakRows[c.key]?.giiirip) +
-    '</td><td class="r">' + safePeak(peakRows[c.key]?.biiig) + "</td></tr>").join("") +
+    "<tr><td>" + c.label + '</td><td class="r">' + PEAKS[c.key].giiirip +
+    '</td><td class="r">' + PEAKS[c.key].biiig + "</td></tr>").join("") +
     '<tr><td>스포티파이 한국 일간</td><td class="r">6위 <span class="sub">11/20</span></td><td class="r">1위 <span class="sub">8/19</span></td></tr>' +
     '<tr><td>서클 디지털</td><td class="r">5위 <span class="sub">48주차</span></td><td class="r">3위 <span class="sub">34주차</span></td></tr>';
 }
@@ -712,7 +719,7 @@ buildTrendButtons();
 renderTrend();
 buildNotices();
 renderToday(FALLBACK.timeLabel);
-renderPeaks({});
+renderPeaks();
 renderListeners();
 fillNotices();
 loadCurrent();
